@@ -8,7 +8,6 @@ object FavoriteManager {
 
     fun getFavoriteIds(context: Context): MutableSet<String> {
         val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
-        // getStringSet возвращает неизменяемую коллекцию — обязательно копируем
         return prefs.getStringSet(KEY_FAVORITE_IDS, emptySet())?.toMutableSet() ?: mutableSetOf()
     }
 
