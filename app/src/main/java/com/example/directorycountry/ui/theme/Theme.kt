@@ -35,20 +35,11 @@ private val LightColorScheme = lightColorScheme(
 
 @Composable
 fun DirectoryCountryTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    darkTheme: Boolean = false, // <-- Замените isSystemInDarkTheme() на false
+    dynamicColor: Boolean = false, // Отключите dynamicColor, если хотите использовать строго свои цвета
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
+    val colorScheme = LightColorScheme // <-- Всегда используем светлую палитру
 
     MaterialTheme(
         colorScheme = colorScheme,
