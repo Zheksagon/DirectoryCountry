@@ -11,23 +11,30 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusModifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.directorycountry.Country
+import com.example.directorycountry.FavoriteManager
 import com.example.directorycountry.countryFilter
 import kotlin.math.exp
 
@@ -36,6 +43,12 @@ fun StartScreen(
     onCountryClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
+    var favoriteIds by remember {
+        mutableStateOf(FavoriteManager.getFavoriteIds(context))
+    }
+    var showFavoritesOnly by remember { mutableStateOf(false) }
+
     var textSearch by remember { mutableStateOf("") }
     var selectedRegion by remember { mutableStateOf<String?>(null) }
     var selectedCurrency by remember { mutableStateOf<String?>(null) }
@@ -58,12 +71,15 @@ fun StartScreen(
     val regions = remember { allCountries.map { it.region }.distinct().sorted() }
     val currencies = remember { allCountries.map { it.currency }.distinct().sorted() }
 
-    // Фильтр по строке поиска
+    // Фильтр по строке поиска и избранному
     val displayedCountries = countryFilter(
         allCountries = allCountries,
         selectedRegion = selectedRegion,
         selectedCurrency = selectedCurrency
     )
+        .filter { country ->
+            !showFavoritesOnly || country.id in favoriteIds
+        }
         .filter { it.name.contains(textSearch, ignoreCase = true) }
         .sortedBy { it.name }
 
@@ -100,21 +116,27 @@ fun StartScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                .padding(horizontal = 12.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            FilterDropdown(
+            FilterDropdownButton(
                 label = "Регион",
                 options = regions,
                 selected = selectedRegion,
                 onSelected = { selectedRegion = it },
                 modifier = Modifier.weight(1f)
             )
-            FilterDropdown(
+            FilterDropdownButton(
                 label = "Валюта",
                 options = currencies,
                 selected = selectedCurrency,
                 onSelected = { selectedCurrency = it },
+                modifier = Modifier.weight(1f)
+            )
+            FavoriteToggleButton(
+                isFavoriteOnly = showFavoritesOnly,
+                onClick = { showFavoritesOnly = !showFavoritesOnly },
                 modifier = Modifier.weight(1f)
             )
         }
@@ -144,7 +166,8 @@ fun StartScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 12.dp)
+                            .padding(horizontal = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
                             imageVector = Icons.Default.LocationOn,
@@ -156,7 +179,24 @@ fun StartScreen(
                         Text(
                             country.name,
                             fontSize = 30.sp,
+                            modifier = Modifier.weight(1f)
                         )
+                        IconButton(
+                            onClick = {
+                                val nowFavorite = FavoriteManager.toggleFavorite(context, country.id)
+                                favoriteIds = if (nowFavorite) {
+                                    (favoriteIds + country.id).toMutableSet()
+                                } else {
+                                    (favoriteIds - country.id).toMutableSet()
+                                }
+                            }
+                        ) {
+                            Icon(
+                                imageVector = if (country.id in favoriteIds) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                contentDescription = if (country.id in favoriteIds) "Убрать из избранного" else "В избранное",
+                                tint = if (country.id in favoriteIds) Color.Red else Color.Black
+                            )
+                        }
                     }
                 }
             }
@@ -165,7 +205,7 @@ fun StartScreen(
 }
 
 @Composable
-private fun FilterDropdown(
+private fun FilterDropdownButton(
     label: String,
     options: List<String>,
     selected: String?,
@@ -177,62 +217,105 @@ private fun FilterDropdown(
     Box(modifier = modifier) {
         OutlinedButton(
             onClick = { expanded = true },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(38.dp),
             shape = RoundedCornerShape(8.dp),
+            border = BorderStroke(1.dp, Color.Black),
+            colors = ButtonDefaults.outlinedButtonColors(
+                containerColor = Color.Transparent,
+                contentColor = Color.Black
+            ),
+            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Icon(
-                    imageVector = Icons.Default.FilterList, // иконка фильтра слева
+                    imageVector = Icons.Default.Tune,
                     contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                    tint = Color.Black
+                    modifier = Modifier.size(16.dp)
                 )
                 Text(
                     text = selected ?: label,
-                    color = Color.Black,
-                    fontSize = 14.sp,
-                    maxLines = 1
+                    fontSize = 13.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
                 )
                 Icon(
                     imageVector = Icons.Default.ArrowDropDown,
                     contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                    tint = Color.Black
+                    modifier = Modifier.size(16.dp)
                 )
             }
         }
+
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
-            containerColor = Color.White
+            containerColor = Color.Black
         ) {
             DropdownMenuItem(
-                text = { Text("Все") },
+                text = { Text("Все", color = Color.White) },
                 onClick = {
                     onSelected(null)
                     expanded = false
                 }
             )
-
-            HorizontalDivider(
-                modifier = Modifier
-                    .padding(horizontal = 10.dp),
-                color = Color.Black,
-                thickness = 3.dp
-            )
-
             options.forEach { option ->
                 DropdownMenuItem(
-                    text = { Text(option) },
+                    text = { Text(option, color = Color.White) },
                     onClick = {
                         onSelected(option)
                         expanded = false
                     }
                 )
             }
+        }
+    }
+}
+@Composable
+private fun FavoriteToggleButton(
+    isFavoriteOnly: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier
+            .fillMaxWidth()
+            .height(38.dp),
+        shape = RoundedCornerShape(8.dp),
+        border = BorderStroke(
+            width = 1.dp,
+            color = if (isFavoriteOnly) Color(0xFFD32F2F) else Color.Black
+        ),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = if (isFavoriteOnly) Color(0xFFFFEBEE) else Color.Transparent,
+            contentColor = if (isFavoriteOnly) Color(0xFFD32F2F) else Color.Black
+        ),
+        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Icon(
+                imageVector = if (isFavoriteOnly) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                contentDescription = "Избранное",
+                modifier = Modifier.size(16.dp)
+            )
+            Text(
+                text = "Избранное",
+                fontSize = 13.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
         }
     }
 }
