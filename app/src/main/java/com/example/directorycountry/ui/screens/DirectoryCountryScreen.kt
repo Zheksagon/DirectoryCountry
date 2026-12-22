@@ -1,7 +1,7 @@
 package com.example.directorycountry.ui.screens
 
-import android.R.attr.onClick
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -19,7 +19,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusModifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -29,6 +31,7 @@ import androidx.compose.ui.unit.sp
 import com.example.directorycountry.data.Country
 import kotlin.String
 import kotlin.collections.List
+import com.example.directorycountry.R
 
 @Composable
 fun StartScreen(
@@ -48,16 +51,31 @@ fun StartScreen(
     onCountryClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier.fillMaxSize()) {
-        Text(
-            text = "Справочник стран",
-            fontSize = 32.sp,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center,
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(Color(0xFFD6E4EA))
+    ) {
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 20.dp)
-        )
+                .background(Color(0xFFB8CCD6)),
+            contentAlignment = Alignment.Center
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.icon_for_app),
+                contentDescription = "Лого приложения",
+                modifier = Modifier.size(150.dp),
+                alpha = 0.55f
+            )
+
+            Text(
+                text = "Справочник стран",
+                fontSize = 32.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center
+            )
+        }
 
         OutlinedTextField(
             value = textSearch,
@@ -74,6 +92,7 @@ fun StartScreen(
             ),
             modifier = Modifier
                 .fillMaxWidth()
+                .background(Color(0xFFB8CCD6))
                 .padding(horizontal = 12.dp)
                 .padding(bottom = 10.dp)
         )
@@ -81,6 +100,7 @@ fun StartScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .background(Color(0xFFB8CCD6))
                 .padding(horizontal = 12.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -108,6 +128,7 @@ fun StartScreen(
 
         HorizontalDivider(
             modifier = Modifier
+                .background(Color(0xFFCFDDE4))
                 .padding(vertical = 10.dp, horizontal = 12.dp),
             thickness = 3.dp,
             color = Color.Black
