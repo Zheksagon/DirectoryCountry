@@ -3,12 +3,15 @@ package com.example.directorycountry.ui.screens
 import android.R
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -18,6 +21,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusModifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -25,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.directorycountry.Country
 import com.example.directorycountry.countryFilter
+import kotlin.math.exp
 
 @Composable
 fun StartScreen(
@@ -78,6 +83,14 @@ fun StartScreen(
             onValueChange = { textSearch = it },
             label = { Text("Поиск стран") },
             placeholder = { Text("Введите название страны") },
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Color.Black,
+                unfocusedBorderColor = Color.Black,
+                disabledBorderColor = Color.Black,
+                focusedLabelColor = Color.Black,
+                unfocusedLabelColor = Color.Black,
+                cursorColor = Color.Black
+            ),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp)
@@ -108,8 +121,9 @@ fun StartScreen(
 
         HorizontalDivider(
             modifier = Modifier
-                .padding(vertical = 10.dp),
-            thickness = 3.dp
+                .padding(vertical = 10.dp, horizontal = 12.dp),
+            thickness = 3.dp,
+            color = Color.Black
         )
 
         LazyColumn(
@@ -165,13 +179,35 @@ private fun FilterDropdown(
             onClick = { expanded = true },
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(8.dp),
-            border = BorderStroke(1.dp, Color(0xFF6200EE))
         ) {
-            Text(text = selected ?: label, maxLines = 1)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.FilterList, // иконка фильтра слева
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                    tint = Color.Black
+                )
+                Text(
+                    text = selected ?: label,
+                    color = Color.Black,
+                    fontSize = 14.sp,
+                    maxLines = 1
+                )
+                Icon(
+                    imageVector = Icons.Default.ArrowDropDown,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                    tint = Color.Black
+                )
+            }
         }
         DropdownMenu(
             expanded = expanded,
-            onDismissRequest = { expanded = false }
+            onDismissRequest = { expanded = false },
+            containerColor = Color.White
         ) {
             DropdownMenuItem(
                 text = { Text("Все") },
@@ -180,6 +216,14 @@ private fun FilterDropdown(
                     expanded = false
                 }
             )
+
+            HorizontalDivider(
+                modifier = Modifier
+                    .padding(horizontal = 10.dp),
+                color = Color.Black,
+                thickness = 3.dp
+            )
+
             options.forEach { option ->
                 DropdownMenuItem(
                     text = { Text(option) },
