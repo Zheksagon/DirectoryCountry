@@ -1,9 +1,8 @@
 package com.example.directorycountry.ui.screens
 
-import android.R
+import android.R.attr.onClick
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -13,77 +12,43 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.focusModifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.layout
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.directorycountry.Country
-import com.example.directorycountry.FavoriteManager
-import com.example.directorycountry.countryFilter
-import kotlin.math.exp
+import com.example.directorycountry.data.Country
+import kotlin.String
+import kotlin.collections.List
 
 @Composable
 fun StartScreen(
+    displayedCountries: List<Country>,
+    regions: List<String>,
+    currencies: List<String>,
+    favoriteIds: Set<String>,
+    textSearch: String,
+    selectedRegion: String?,
+    selectedCurrency: String?,
+    showFavoritesOnly: Boolean,
+    onSearchChange: (String) -> Unit,
+    onRegionSelected: (String?) -> Unit,
+    onCurrencySelected: (String?) -> Unit,
+    onToggleFavoritesOnly: () -> Unit,
+    onToggleCountryFavorite: (String) -> Unit,
     onCountryClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val context = LocalContext.current
-    var favoriteIds by remember {
-        mutableStateOf(FavoriteManager.getFavoriteIds(context))
-    }
-    var showFavoritesOnly by remember { mutableStateOf(false) }
-
-    var textSearch by remember { mutableStateOf("") }
-    var selectedRegion by remember { mutableStateOf<String?>(null) }
-    var selectedCurrency by remember { mutableStateOf<String?>(null) }
-
-    // Список стран с регионом и валютой
-    val allCountries = remember {
-        listOf(
-            Country("ru", "Россия", "Europe", "RUB"),
-            Country("ua", "Украина", "Europe", "UAH"),
-            Country("ee", "Эстония", "Europe", "EUR"),
-            Country("cn", "Китай", "Asia", "CNY"),
-            Country("hu", "Венгрия", "Europe", "HUF"),
-            Country("kz", "Казахстан", "Asia", "KZT"),
-            Country("uz", "Узбекистан", "Asia", "UZS"),
-            Country("kg", "Кыргызстан", "Asia", "KGS")
-        )
-    }
-
-    // Уникальные значения для выпадающих списков
-    val regions = remember { allCountries.map { it.region }.distinct().sorted() }
-    val currencies = remember { allCountries.map { it.currency }.distinct().sorted() }
-
-    // Фильтр по строке поиска и избранному
-    val displayedCountries = countryFilter(
-        allCountries = allCountries,
-        selectedRegion = selectedRegion,
-        selectedCurrency = selectedCurrency
-    )
-        .filter { country ->
-            !showFavoritesOnly || country.id in favoriteIds
-        }
-        .filter { it.name.contains(textSearch, ignoreCase = true) }
-        .sortedBy { it.name }
-
-    Column(Modifier.fillMaxSize()) {
+    Column(modifier.fillMaxSize()) {
         Text(
             text = "Справочник стран",
             fontSize = 32.sp,
@@ -96,7 +61,7 @@ fun StartScreen(
 
         OutlinedTextField(
             value = textSearch,
-            onValueChange = { textSearch = it },
+            onValueChange = onSearchChange,
             label = { Text("Поиск стран") },
             placeholder = { Text("Введите название страны") },
             colors = OutlinedTextFieldDefaults.colors(
@@ -124,19 +89,19 @@ fun StartScreen(
                 label = "Регион",
                 options = regions,
                 selected = selectedRegion,
-                onSelected = { selectedRegion = it },
+                onSelected = onRegionSelected,
                 modifier = Modifier.weight(1f)
             )
             FilterDropdownButton(
                 label = "Валюта",
                 options = currencies,
                 selected = selectedCurrency,
-                onSelected = { selectedCurrency = it },
+                onSelected = onCurrencySelected,
                 modifier = Modifier.weight(1f)
             )
             FavoriteToggleButton(
                 isFavoriteOnly = showFavoritesOnly,
-                onClick = { showFavoritesOnly = !showFavoritesOnly },
+                onClick = onToggleFavoritesOnly,
                 modifier = Modifier.weight(1f)
             )
         }
@@ -152,7 +117,8 @@ fun StartScreen(
             Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            items(displayedCountries, key = { it.id }) { country ->
+            items(displayedCountries, key = { it.uuid }) { country ->
+                val isFavorite = country.uuid in favoriteIds
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -160,7 +126,7 @@ fun StartScreen(
                         .padding(horizontal = 12.dp)
                         .clip(RoundedCornerShape(8.dp))
                         .background(color = Color(0xFFced5d9))
-                        .clickable { onCountryClick(country.id) },
+                        .clickable { onCountryClick(country.uuid) },
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Row(
@@ -172,29 +138,21 @@ fun StartScreen(
                         Icon(
                             imageVector = Icons.Default.LocationOn,
                             contentDescription = null,
-                            modifier = Modifier
-                                .size(40.dp)
+                            modifier = Modifier.size(40.dp)
                         )
                         Spacer(Modifier.width(16.dp))
                         Text(
-                            country.name,
+                            text = country.names.native.rus.common,
                             fontSize = 30.sp,
                             modifier = Modifier.weight(1f)
                         )
                         IconButton(
-                            onClick = {
-                                val nowFavorite = FavoriteManager.toggleFavorite(context, country.id)
-                                favoriteIds = if (nowFavorite) {
-                                    (favoriteIds + country.id).toMutableSet()
-                                } else {
-                                    (favoriteIds - country.id).toMutableSet()
-                                }
-                            }
+                            onClick = { onToggleCountryFavorite(country.uuid) }
                         ) {
                             Icon(
-                                imageVector = if (country.id in favoriteIds) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                                contentDescription = if (country.id in favoriteIds) "Убрать из избранного" else "В избранное",
-                                tint = if (country.id in favoriteIds) Color.Red else Color.Black
+                                imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                contentDescription = if (isFavorite) "Убрать из избранного" else "В избранное",
+                                tint = if (isFavorite) Color.Red else Color.Black
                             )
                         }
                     }
@@ -323,5 +281,20 @@ private fun FavoriteToggleButton(
 @Preview(showBackground = true)
 @Composable
 fun DirectoryCountryScreen() {
-    StartScreen(onCountryClick = {})
+    StartScreen(
+        displayedCountries = emptyList(),
+        regions = listOf("Asia", "Europe"),
+        currencies = listOf("RUB", "KZT"),
+        textSearch = "",
+        selectedRegion = null,
+        selectedCurrency = null,
+        onSearchChange = {},
+        onRegionSelected = {},
+        onCurrencySelected = {},
+        onCountryClick = {},
+        favoriteIds = emptySet(),
+        showFavoritesOnly = false,
+        onToggleFavoritesOnly = {},
+        onToggleCountryFavorite = {}
+    )
 }
