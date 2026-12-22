@@ -1,37 +1,30 @@
 package com.example.directorycountry.ui.screens
 
+import android.R
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.sp
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material3.Icon
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusModifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.directorycountry.Country
+import com.example.directorycountry.countryFilter
 
 @Composable
 fun StartScreen(
@@ -39,23 +32,47 @@ fun StartScreen(
     modifier: Modifier = Modifier
 ) {
     var textSearch by remember { mutableStateOf("") }
+    var selectedRegion by remember { mutableStateOf<String?>(null) }
+    var selectedCurrency by remember { mutableStateOf<String?>(null) }
 
-    val countries = listOf("Россия", "Украина", "Эстония", "Китай", "Венгрия", "Казахстан", "Узбекистан", "Кыргызстан")
-    // По факту здесь начинает отрисовываться экран
-    Column(
-        Modifier.fillMaxSize()
-    ) {
-        // Заголовок
+    // Список стран с регионом и валютой
+    val allCountries = remember {
+        listOf(
+            Country("ru", "Россия", "Europe", "RUB"),
+            Country("ua", "Украина", "Europe", "UAH"),
+            Country("ee", "Эстония", "Europe", "EUR"),
+            Country("cn", "Китай", "Asia", "CNY"),
+            Country("hu", "Венгрия", "Europe", "HUF"),
+            Country("kz", "Казахстан", "Asia", "KZT"),
+            Country("uz", "Узбекистан", "Asia", "UZS"),
+            Country("kg", "Кыргызстан", "Asia", "KGS")
+        )
+    }
+
+    // Уникальные значения для выпадающих списков
+    val regions = remember { allCountries.map { it.region }.distinct().sorted() }
+    val currencies = remember { allCountries.map { it.currency }.distinct().sorted() }
+
+    // Фильтр по строке поиска
+    val displayedCountries = countryFilter(
+        allCountries = allCountries,
+        selectedRegion = selectedRegion,
+        selectedCurrency = selectedCurrency
+    )
+        .filter { it.name.contains(textSearch, ignoreCase = true) }
+        .sortedBy { it.name }
+
+    Column(Modifier.fillMaxSize()) {
         Text(
             text = "Справочник стран",
-            fontSize = 28.sp,
+            fontSize = 32.sp,
+            fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 24.dp, bottom = 8.dp)
+                .padding(vertical = 20.dp)
         )
 
-        // Поисковая строка
         OutlinedTextField(
             value = textSearch,
             onValueChange = { textSearch = it },
@@ -63,40 +80,114 @@ fun StartScreen(
             placeholder = { Text("Введите название страны") },
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp)
+                .padding(horizontal = 12.dp)
+                .padding(bottom = 10.dp)
         )
 
-        // Динамический список
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            FilterDropdown(
+                label = "Регион",
+                options = regions,
+                selected = selectedRegion,
+                onSelected = { selectedRegion = it },
+                modifier = Modifier.weight(1f)
+            )
+            FilterDropdown(
+                label = "Валюта",
+                options = currencies,
+                selected = selectedCurrency,
+                onSelected = { selectedCurrency = it },
+                modifier = Modifier.weight(1f)
+            )
+        }
+
+        HorizontalDivider(
+            modifier = Modifier
+                .padding(vertical = 10.dp),
+            thickness = 3.dp
+        )
+
         LazyColumn(
             Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            // Цикл который позволяет вывести все страны с переменной counties
-            items(countries.sorted()){country ->
+            items(displayedCountries, key = { it.id }) { country ->
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(75.dp)
-                        .padding(horizontal = 16.dp)
+                        .padding(horizontal = 12.dp)
                         .clip(RoundedCornerShape(8.dp))
                         .background(color = Color(0xFFced5d9))
-                        .clickable { onCountryClick(country) },
+                        .clickable { onCountryClick(country.id) },
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    // Иконки
-                    Icon(
-                        imageVector = Icons.Default.LocationOn,
-                        contentDescription = null,
+                    Row(
                         modifier = Modifier
-                            .padding(25.dp)
-                    )
-                    // Текст страны
-                    Spacer(Modifier.width(16.dp))
-                    Text(
-                        country,
-                        fontSize = 24.sp,
-                    )
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.LocationOn,
+                            contentDescription = null,
+                            modifier = Modifier
+                                .size(40.dp)
+                        )
+                        Spacer(Modifier.width(16.dp))
+                        Text(
+                            country.name,
+                            fontSize = 30.sp,
+                        )
+                    }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FilterDropdown(
+    label: String,
+    options: List<String>,
+    selected: String?,
+    onSelected: (String?) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var expanded by remember { mutableStateOf(false) }
+
+    Box(modifier = modifier) {
+        OutlinedButton(
+            onClick = { expanded = true },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(8.dp),
+            border = BorderStroke(1.dp, Color(0xFF6200EE))
+        ) {
+            Text(text = selected ?: label, maxLines = 1)
+        }
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false }
+        ) {
+            DropdownMenuItem(
+                text = { Text("Все") },
+                onClick = {
+                    onSelected(null)
+                    expanded = false
+                }
+            )
+            options.forEach { option ->
+                DropdownMenuItem(
+                    text = { Text(option) },
+                    onClick = {
+                        onSelected(option)
+                        expanded = false
+                    }
+                )
             }
         }
     }
@@ -105,7 +196,5 @@ fun StartScreen(
 @Preview(showBackground = true)
 @Composable
 fun DirectoryCountryScreen() {
-    StartScreen(
-        onCountryClick = {}
-    )
+    StartScreen(onCountryClick = {})
 }
