@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.OutlinedTextField
@@ -32,6 +33,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 
 @Composable
 fun StartScreen(
@@ -41,18 +43,20 @@ fun StartScreen(
     var textSearch by remember { mutableStateOf("") }
 
     val countries = listOf("Россия", "Украина", "Эстония", "Китай", "Венгрия", "Казахстан", "Узбекистан", "Кыргызстан")
-    // По факту здесь начинает отрисовываться экран
+    // Здесь начинает отрисовываться экран
     Column(
         Modifier.fillMaxSize()
     ) {
         // Заголовок
         Text(
             text = "Справочник стран",
-            fontSize = 28.sp,
+            fontSize = 36.sp,
+            fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 24.dp, bottom = 8.dp)
+
         )
 
         // Поисковая строка
@@ -68,7 +72,7 @@ fun StartScreen(
 
         // Динамический список
         LazyColumn(
-            Modifier.fillMaxWidth(),
+            Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             // Цикл который позволяет вывести все страны с переменной counties
@@ -77,25 +81,33 @@ fun StartScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(75.dp)
-                        .padding(horizontal = 16.dp)
+                        .padding(horizontal = 12.dp)
                         .clip(RoundedCornerShape(8.dp))
                         .background(color = Color(0xFFced5d9))
                         .clickable { onCountryClick(country) },
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    // Иконки
-                    Icon(
-                        imageVector = Icons.Default.LocationOn,
-                        contentDescription = null,
+                    Row(
                         modifier = Modifier
-                            .padding(25.dp)
-                    )
-                    // Текст страны
-                    Spacer(Modifier.width(16.dp))
-                    Text(
-                        country,
-                        fontSize = 24.sp,
-                    )
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.LocationOn,
+                            contentDescription = "Иконка",
+                            modifier = Modifier
+                                .size(40.dp)
+                        )
+                        // Название страны
+                        Spacer(Modifier.width(16.dp))
+                        Text(
+                            country,
+                            fontSize = 28.sp,
+                        )
+                    }
+                    // Иконки
+
                 }
             }
         }
