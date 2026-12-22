@@ -1,0 +1,270 @@
+{
+  "data": {
+    "objects": [
+      {
+        "uuid": "7f3b8c12-1a2b-4c3d-8e9f-000000000001",
+        "names": {
+          "native": {
+            "rus": {
+              "common": "Россия",
+              "official": "Российская Федерация"
+            }
+          }
+        },
+        "flag": {
+          "url_png": "https://restcountries.com"
+        },
+        "region": "Europe",
+        "currencies": [
+          {
+            "code": "RUB",
+            "name": "Russian ruble",
+            "symbol": "₽"
+          }
+        ],
+        "population": 144000000,
+        "area": {
+          "kilometers": 17098246
+        },
+        "languages": [
+          {
+            "name": "Русский",
+            "bcp47": "ru"
+          }
+        ]
+      },
+      {
+        "uuid": "7f3b8c12-1a2b-4c3d-8e9f-000000000002",
+        "names": {
+          "native": {
+            "rus": {
+              "common": "Украина",
+              "official": "Украина"
+            }
+          }
+        },
+        "flag": {
+          "url_png": "https://restcountries.com"
+        },
+        "region": "Europe",
+        "currencies": [
+          {
+            "code": "UAH",
+            "name": "Ukrainian hryvnia",
+            "symbol": "₴"
+          }
+        ],
+        "population": 38000000,
+        "area": {
+          "kilometers": 603550
+        },
+        "languages": [
+          {
+            "name": "Украинский",
+            "bcp47": "uk"
+          }
+        ]
+      },
+      {
+        "uuid": "7f3b8c12-1a2b-4c3d-8e9f-000000000003",
+        "names": {
+          "native": {
+            "rus": {
+              "common": "Эстония",
+              "official": "Эстонская Республика"
+            }
+          }
+        },
+        "flag": {
+          "url_png": "https://restcountries.com"
+        },
+        "region": "Europe",
+        "currencies": [
+          {
+            "code": "EUR",
+            "name": "Euro",
+            "symbol": "€"
+          }
+        ],
+        "population": 1370000,
+        "area": {
+          "kilometers": 45339
+        },
+        "languages": [
+          {
+            "name": "Эстонский",
+            "bcp47": "et"
+          }
+        ]
+      },
+      {
+        "uuid": "7f3b8c12-1a2b-4c3d-8e9f-000000000004",
+        "names": {
+          "native": {
+            "rus": {
+              "common": "Китай",
+              "official": "Китайская Народная Республика"
+            }
+          }
+        },
+        "flag": {
+          "url_png": "https://restcountries.com"
+        },
+        "region": "Asia",
+        "currencies": [
+          {
+            "code": "CNY",
+            "name": "Chinese yuan",
+            "symbol": "¥"
+          }
+        ],
+        "population": 1410000000,
+        "area": {
+          "kilometers": 9706961
+        },
+        "languages": [
+          {
+            "name": "Китайский",
+            "bcp47": "zh"
+          }
+        ]
+      },
+      {
+        "uuid": "7f3b8c12-1a2b-4c3d-8e9f-000000000005",
+        "names": {
+          "native": {
+            "rus": {
+              "common": "Венгрия",
+              "official": "Венгрия"
+            }
+          }
+        },
+        "flag": {
+          "url_png": "https://restcountries.com"
+        },
+        "region": "Europe",
+        "currencies": [
+          {
+            "code": "HUF",
+            "name": "Hungarian forint",
+            "symbol": "Ft"
+          }
+        ],
+        "population": 9600000,
+        "area": {
+          "kilometers": 93028
+        },
+        "languages": [
+          {
+            "name": "Венгерский",
+            "bcp47": "hu"
+          }
+        ]
+      },
+      {
+        "uuid": "99a59a6d-843c-4cf2-bc6c-ff5918330a9d",
+        "names": {
+          "native": {
+            "rus": {
+              "common": "Казахстан",
+              "official": "Республика Казахстан"
+            }
+          }
+        },
+        "flag": {
+          "url_png": "https://restcountries.com"
+        },
+        "region": "Asia",
+        "currencies": [
+          {
+            "code": "KZT",
+            "name": "Kazakhstani tenge",
+            "symbol": "₸"
+          }
+        ],
+        "population": 20000000,
+        "area": {
+          "kilometers": 2724900
+        },
+        "languages": [
+          {
+            "name": "Казахский",
+            "bcp47": "kk"
+          },
+          {
+            "name": "Русский",
+            "bcp47": "ru"
+          }
+        ]
+      },
+      {
+        "uuid": "7f3b8c12-1a2b-4c3d-8e9f-000000000007",
+        "names": {
+          "native": {
+            "rus": {
+              "common": "Узбекистан",
+              "official": "Республика Узбекистан"
+            }
+          }
+        },
+        "flag": {
+          "url_png": "https://restcountries.com"
+        },
+        "region": "Asia",
+        "currencies": [
+          {
+            "code": "UZS",
+            "name": "Uzbekistani soʻm",
+            "symbol": "so'm"
+          }
+        ],
+        "population": 36000000,
+        "area": {
+          "kilometers": 447400
+        },
+        "languages": [
+          {
+            "name": "Узбекский",
+            "bcp47": "uz"
+          }
+        ]
+      },
+      {
+        "uuid": "7f3b8c12-1a2b-4c3d-8e9f-000000000008",
+        "names": {
+          "native": {
+            "rus": {
+              "common": "Кыргызстан",
+              "official": "Кыргызская Республика"
+            }
+          }
+        },
+        "flag": {
+          "url_png": "https://restcountries.com"
+        },
+        "region": "Asia",
+        "currencies": [
+          {
+            "code": "KGS",
+            "name": "Kyrgyzstani som",
+            "symbol": "с"
+          }
+        ],
+        "population": 7000000,
+        "area": {
+          "kilometers": 199951
+        },
+        "languages": [
+          {
+            "name": "Киргизский",
+            "bcp47": "ky"
+          },
+          {
+            "name": "Русский",
+            "bcp47": "ru"
+          }
+        ]
+      }
+    ]
+  }
+}
