@@ -1,6 +1,6 @@
 package com.example.directorycountry.ui.screens
 
-import android.R.attr.onClick
+import android.R.attr.name
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -26,9 +26,73 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavHostController
+import androidx.navigation.NavType
+import androidx.navigation.compose.rememberNavController
 import com.example.directorycountry.data.Country
+import com.example.directorycountry.ui.DirectoryCountryViewModel
 import kotlin.String
 import kotlin.collections.List
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
+
+
+enum class CountryScreens {
+    Start,
+    Info
+}
+
+@Composable
+fun NavCountryApp(
+    viewModel: DirectoryCountryViewModel,
+    navController: NavHostController = rememberNavController()
+) {
+    Scaffold(modifier = Modifier.fillMaxSize()) { innnerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = CountryScreens.Start.name,
+            modifier = Modifier.padding(innnerPadding)
+        ) {
+            composable(route = CountryScreens.Start.name) {
+                StartScreen(
+                    displayedCountries = viewModel.displayedCountries,
+                    regions = viewModel.regions,
+                    currencies = viewModel.currencies,
+                    favoriteIds = viewModel.favoriteIds,
+                    textSearch = viewModel.textSearch,
+                    selectedRegion = viewModel.selectedRegion,
+                    selectedCurrency = viewModel.selectedCurrency,
+                    showFavoritesOnly = viewModel.showFavoritesOnly,
+                    onSearchChange = viewModel::onSearchChange,
+                    onRegionSelected = viewModel::onRegionSelected,
+                    onCurrencySelected = viewModel::onCurrencySelected,
+                    onToggleFavoritesOnly = viewModel::onToggleFavoritesOnly,
+                    onToggleCountryFavorite = viewModel::onToggleCountryFavorite,
+                    onCountryClick = { countryUuid ->
+                        navController.navigate("${CountryScreens.Info.name}/$countryUuid")
+                    }
+                )
+            }
+
+            composable(
+                route = "${CountryScreens.Info.name}/{countryUuid}",
+                arguments = listOf(navArgument("countryUuid") { type = NavType.StringType })
+            ) { backStackEntry ->
+                val uuid = backStackEntry.arguments?.getString("countryUuid")
+                val country = viewModel.allCountries.find { it.uuid == uuid }
+
+                val bordersText = country?.let { viewModel.getBordersText(it.borders) } ?: "Нет данных"
+                InfoScreen(
+                    country = country,
+                    bordersText = bordersText,
+                    onBackClick = { navController.navigateUp() }
+                )
+
+            }
+        }
+    }
+}
 
 @Composable
 fun StartScreen(
@@ -142,7 +206,7 @@ fun StartScreen(
                         )
                         Spacer(Modifier.width(16.dp))
                         Text(
-                            text = country.names.native.rus.common,
+                            text = country.displayName,
                             fontSize = 30.sp,
                             modifier = Modifier.weight(1f)
                         )

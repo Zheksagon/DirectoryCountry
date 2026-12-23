@@ -5,7 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
-import com.example.directorycountry.FavoriteManager
+import com.example.directorycountry.data.FavoriteManager
 import com.example.directorycountry.data.Country
 import com.example.directorycountry.data.CountryRepository
 
@@ -31,6 +31,8 @@ class DirectoryCountryViewModel(application: Application) : AndroidViewModel(app
     var favoriteIds by mutableStateOf<Set<String>>(FavoriteManager.getFavoriteIds(application).toSet())
         private set
 
+    var selectedCountry by mutableStateOf<Country?>(null)
+        private set
 
     val regions: List<String> = allCountries.map { it.region }.distinct().sorted()
     val currencies: List<String> = allCountries
@@ -45,13 +47,13 @@ class DirectoryCountryViewModel(application: Application) : AndroidViewModel(app
             selectedCurrency = selectedCurrency
         )
             .filter { country ->
-                country.names.native.rus.common.contains(textSearch, ignoreCase = true)
+                country.displayName.contains(textSearch, ignoreCase = true)
             }
             .filter { country ->
                 !showFavoritesOnly || country.uuid in favoriteIds
             }
             .sortedBy { country ->
-                country.names.native.rus.common
+                country.names.translations?.rus?.common
             }
 
     fun onSearchChange(newQuery: String) {
@@ -79,6 +81,10 @@ class DirectoryCountryViewModel(application: Application) : AndroidViewModel(app
         }
     }
 
+    fun selectCountryByUuid(uuid: String) {
+        selectedCountry = allCountries.find { it.uuid == uuid }
+    }
+
     fun countryFilter(
         allCountries: List<Country>,
         selectedRegion: String?,
@@ -89,4 +95,16 @@ class DirectoryCountryViewModel(application: Application) : AndroidViewModel(app
                     (selectedCurrency == null || country.currencies.any { it.code == selectedCurrency })
         }
     }
+
+    fun getBordersText(borders: List<String>): String {
+        if (borders.isEmpty()) return "Нет сухопутных границ"
+
+        val codeMap = allCountries.associate { country ->
+            (country.codes?.alpha3 ?: "") to country.displayName
+        }
+        return borders.joinToString(", ") { code ->
+            codeMap[code] ?: code
+        }
+    }
+
 }
