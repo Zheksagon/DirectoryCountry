@@ -1,42 +1,28 @@
 package com.example.directorycountry.ui.screens
 
+import android.R
 import android.content.Intent
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import android.net.Uri
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.directorycountry.data.Country
-import android.net.Uri
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
-import com.example.directorycountry.data.CapitalCountry
-import com.example.directorycountry.data.Codes
-import com.example.directorycountry.data.CountryLinks
-import com.example.directorycountry.data.CurrencyCountry
-import com.example.directorycountry.data.FlagCountry
-import com.example.directorycountry.data.Kilometers
-import com.example.directorycountry.data.LanguagesCountry
-import com.example.directorycountry.data.Names
-import com.example.directorycountry.data.RusName
-import com.example.directorycountry.data.Translations
-
-
+import com.example.directorycountry.data.*
+import java.nio.file.WatchEvent
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -44,7 +30,10 @@ fun InfoScreen(
     country: Country?,
     bordersText: String,
     onBackClick: () -> Unit
-    ) {
+) {
+    val context = LocalContext.current
+    val wikiUrl = country?.links?.wikipedia
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -58,14 +47,22 @@ fun InfoScreen(
                             contentDescription = "Назад"
                         )
                     }
-                }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color(0xFFB8CCD6), // цвет фона TopAppBar
+                    titleContentColor = Color.Black,
+                    navigationIconContentColor = Color.Black
+                )
             )
-        }
+        },
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .background(Color(0xFFCFDDE4))
                 .padding(innerPadding)
+                .verticalScroll(rememberScrollState()), // прокрутка всего содержимого
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             AsyncImage(
                 model = country?.flag?.urlPng,
@@ -73,66 +70,102 @@ fun InfoScreen(
                 modifier = Modifier
                     .width(200.dp)
                     .height(150.dp)
+                    .padding(15.dp)
             )
-            Text(
+
+            InfoRow(
                 text = "Официальное название: ${country?.displayOfficialName ?: "Нет данных"}"
             )
-
-            Text(
+            InfoDivider()
+            InfoRow(
                 text = "Столица: ${country?.capitals?.joinToString(", ") { it.name }?.ifEmpty { "Нет данных" } ?: "Нет данных"}"
             )
-
-            Text(
+            InfoDivider()
+            InfoRow(
                 text = "Регион: ${
                     if (!country?.subregion.isNullOrBlank()) "${country?.region} (${country?.subregion})"
                     else country?.region ?: "Нет данных"
                 }"
             )
-
-            Text(
+            InfoDivider()
+            InfoRow(
                 text = "Население: ${country?.population?.let { "%,d".format(it).replace(',', ' ') } ?: "Нет данных"}"
             )
-
-            Text(
+            InfoDivider()
+            InfoRow(
                 text = "С кем граничит: $bordersText"
             )
-
-            Text(
+            InfoDivider()
+            InfoRow(
                 text = "Площадь (в км²): ${country?.area?.kilometers?.let { "%,.0f".format(it).replace(',', ' ') } ?: "Нет данных"}"
             )
-
-            Text(
+            InfoDivider()
+            InfoRow(
                 text = "Государственные языки: ${country?.languages?.joinToString(", ") { it.name }?.ifEmpty { "Нет данных" } ?: "Нет данных"}"
             )
-
-            Text(
+            InfoDivider()
+            InfoRow(
                 text = "Валюта: ${country?.currencies?.joinToString(", ") { "${it.name} (${it.code}, ${it.symbol})" }?.ifEmpty { "Нет данных" } ?: "Нет данных"}"
             )
-
-            Text(
+            InfoDivider()
+            InfoRow(
                 text = "Телефонный код: ${country?.callingCodes?.joinToString(", ") { "+$it" }?.ifEmpty { "Нет данных" } ?: "Нет данных"}"
             )
-
-            Text(
+            InfoDivider()
+            InfoRow(
                 text = "Форма правления: ${country?.governmentType?.ifBlank { "Нет данных" } ?: "Нет данных"}"
             )
 
-            val context = LocalContext.current
-            val wikiUrl = country?.links?.wikipedia
             if (!wikiUrl.isNullOrBlank()) {
                 OutlinedButton(
                     onClick = {
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(wikiUrl))
                         context.startActivity(intent)
                     },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    shape = RoundedCornerShape(12.dp), // форма скругления
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = Color.Black, // цвет фона, повторяет форму
+                        contentColor = Color.Black           // цвет текста
+                    ),
+                    border = BorderStroke(1.dp, Color.Black) // цвет и толщина границы
                 ) {
-                    Text(text = "Узнать больше")
+                    Text(
+                        text = "Узнать больше",
+                        fontSize = 24.sp,
+                        color = Color.White,
+                        modifier = Modifier
+                            .padding(vertical = 10.dp)
+                        )
                 }
             }
-
         }
     }
+}
+
+@Composable
+private fun InfoRow(text: String) {
+    Text(
+        text = text,
+        fontSize = 18.sp,
+        modifier = Modifier
+            .background(Color(0xFFDCE6EB))
+            .fillMaxWidth()
+            .padding(horizontal = 10.dp, vertical = 12.dp)
+    )
+}
+
+@Composable
+private fun InfoDivider() {
+    HorizontalDivider(
+        thickness = 1.5.dp,
+        color = Color.Gray,
+        modifier = Modifier
+            .background(Color(0xFFDCE6EB))
+            .padding(horizontal = 8.dp)
+    )
 }
 
 @Preview(showBackground = true)

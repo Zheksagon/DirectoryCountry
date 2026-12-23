@@ -2,6 +2,7 @@ package com.example.directorycountry.ui.screens
 
 import android.R.attr.name
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -38,6 +39,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import coil.compose.AsyncImage
+import com.example.directorycountry.R
 
 
 enum class CountryScreens {
@@ -117,8 +119,7 @@ fun StartScreen(
     onCurrencySelected: (String?) -> Unit,
     onToggleFavoritesOnly: () -> Unit,
     onToggleCountryFavorite: (String) -> Unit,
-    onCountryClick: (String) -> Unit,
-    modifier: Modifier = Modifier
+    onCountryClick: (String) -> Unit
 ) {
     Column(
         Modifier
@@ -266,7 +267,7 @@ fun StartScreen(
                                 Spacer(Modifier.width(16.dp))
                                 Text(
                                     text = country.displayName,
-                                    fontSize = 30.sp,
+                                    fontSize = 20.sp,
                                     modifier = Modifier.weight(1f)
                                 )
                                 IconButton(
