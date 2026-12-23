@@ -1,4 +1,4 @@
-package com.example.directorycountry
+package com.example.directorycountry.data
 
 import android.content.Context
 
