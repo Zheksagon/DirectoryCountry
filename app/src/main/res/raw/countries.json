@@ -4,6 +4,8 @@
       {
         "uuid": "7f3b8c12-1a2b-4c3d-8e9f-000000000001",
         "names": {
+          "common": "Russia",
+          "official": "Russian Federation",
           "native": {
             "rus": {
               "common": "Россия",
@@ -11,17 +13,32 @@
             }
           }
         },
+        "codes": {
+          "alpha_3": "RUS"
+        },
+        "capitals": [
+          {
+            "name": "Москва"
+          }
+        ],
         "flag": {
-          "url_png": "https://restcountries.com"
+          "url_png": "restcountries.com"
         },
         "region": "Europe",
+        "subregion": "Eastern Europe",
+        "borders": ["AZE", "BLR", "CHN", "EST", "FIN", "GEO", "KAZ", "PRK", "LVA", "LTU", "MNG", "NOR", "POL", "UKR"],
+        "calling_codes": ["7"],
         "currencies": [
           {
             "code": "RUB",
-            "name": "Russian ruble",
+            "name": "Российский рубль",
             "symbol": "₽"
           }
         ],
+        "government_type": "Федеративная полупрезидентская республика",
+        "links": {
+          "wikipedia": "wikipedia.org"
+        },
         "population": 144000000,
         "area": {
           "kilometers": 17098246
@@ -36,24 +53,47 @@
       {
         "uuid": "7f3b8c12-1a2b-4c3d-8e9f-000000000002",
         "names": {
+          "common": "Ukraine",
+          "official": "Ukraine",
           "native": {
+            "ukr": {
+              "common": "Україна",
+              "official": "Україна"
+            }
+          },
+          "translations": {
             "rus": {
               "common": "Украина",
               "official": "Украина"
             }
           }
         },
+        "codes": {
+          "alpha_3": "UKR"
+        },
+        "capitals": [
+          {
+            "name": "Киев"
+          }
+        ],
         "flag": {
           "url_png": "https://restcountries.com"
         },
         "region": "Europe",
+        "subregion": "Eastern Europe",
+        "borders": ["BLR", "HUN", "MDA", "POL", "ROU", "RUS", "SVK"],
+        "calling_codes": ["380"],
         "currencies": [
           {
             "code": "UAH",
-            "name": "Ukrainian hryvnia",
+            "name": "Украинская гривна",
             "symbol": "₴"
           }
         ],
+        "government_type": "Унитарная парламентско-президентская республика",
+        "links": {
+          "wikipedia": "https://wikipedia.org"
+        },
         "population": 38000000,
         "area": {
           "kilometers": 603550
@@ -68,24 +108,47 @@
       {
         "uuid": "7f3b8c12-1a2b-4c3d-8e9f-000000000003",
         "names": {
+          "common": "Estonia",
+          "official": "Republic of Estonia",
           "native": {
+            "est": {
+              "common": "Eesti",
+              "official": "Eesti Vabariik"
+            }
+          },
+          "translations": {
             "rus": {
               "common": "Эстония",
               "official": "Эстонская Республика"
             }
           }
         },
+        "codes": {
+          "alpha_3": "EST"
+        },
+        "capitals": [
+          {
+            "name": "Таллин"
+          }
+        ],
         "flag": {
           "url_png": "https://restcountries.com"
         },
         "region": "Europe",
+        "subregion": "Northern Europe",
+        "borders": ["LVA", "RUS"],
+        "calling_codes": ["372"],
         "currencies": [
           {
             "code": "EUR",
-            "name": "Euro",
+            "name": "Евро",
             "symbol": "€"
           }
         ],
+        "government_type": "Унитарная парламентская республика",
+        "links": {
+          "wikipedia": "https://wikipedia.org"
+        },
         "population": 1370000,
         "area": {
           "kilometers": 45339
@@ -100,24 +163,47 @@
       {
         "uuid": "7f3b8c12-1a2b-4c3d-8e9f-000000000004",
         "names": {
+          "common": "China",
+          "official": "People's Republic of China",
           "native": {
+            "zho": {
+              "common": "中国",
+              "official": "中华人民共和国"
+            }
+          },
+          "translations": {
             "rus": {
               "common": "Китай",
               "official": "Китайская Народная Республика"
             }
           }
         },
+        "codes": {
+          "alpha_3": "CHN"
+        },
+        "capitals": [
+          {
+            "name": "Пекин"
+          }
+        ],
         "flag": {
           "url_png": "https://restcountries.com"
         },
         "region": "Asia",
+        "subregion": "Eastern Asia",
+        "borders": ["AFG", "BTN", "MMR", "HKG", "IND", "KAZ", "PRK", "KGZ", "LAO", "MAC", "MNG", "NPL", "PAK", "RUS", "TJK", "VNM"],
+        "calling_codes": ["86"],
         "currencies": [
           {
             "code": "CNY",
-            "name": "Chinese yuan",
+            "name": "Китайский юань",
             "symbol": "¥"
           }
         ],
+        "government_type": "Унитарная социалистическая республика",
+        "links": {
+          "wikipedia": "https://wikipedia.org"
+        },
         "population": 1410000000,
         "area": {
           "kilometers": 9706961
@@ -132,24 +218,47 @@
       {
         "uuid": "7f3b8c12-1a2b-4c3d-8e9f-000000000005",
         "names": {
+          "common": "Hungary",
+          "official": "Hungary",
           "native": {
+            "hun": {
+              "common": "Magyarország",
+              "official": "Magyarország"
+            }
+          },
+          "translations": {
             "rus": {
               "common": "Венгрия",
               "official": "Венгрия"
             }
           }
         },
+        "codes": {
+          "alpha_3": "HUN"
+        },
+        "capitals": [
+          {
+            "name": "Будапешт"
+          }
+        ],
         "flag": {
           "url_png": "https://restcountries.com"
         },
         "region": "Europe",
+        "subregion": "Central Europe",
+        "borders": ["AUT", "HRV", "ROU", "SRB", "SVK", "SVN", "UKR"],
+        "calling_codes": ["36"],
         "currencies": [
           {
             "code": "HUF",
-            "name": "Hungarian forint",
+            "name": "Венгерский форинт",
             "symbol": "Ft"
           }
         ],
+        "government_type": "Унитарная парламентская республика",
+        "links": {
+          "wikipedia": "https://wikipedia.org"
+        },
         "population": 9600000,
         "area": {
           "kilometers": 93028
@@ -164,24 +273,45 @@
       {
         "uuid": "99a59a6d-843c-4cf2-bc6c-ff5918330a9d",
         "names": {
+          "common": "Kazakhstan",
+          "official": "Republic of Kazakhstan",
           "native": {
+            "kaz": {
+              "common": "Қазақстан",
+              "official": "Қазақстан Республикасы"
+            },
             "rus": {
               "common": "Казахстан",
               "official": "Республика Казахстан"
             }
           }
         },
+        "codes": {
+          "alpha_3": "KAZ"
+        },
+        "capitals": [
+          {
+            "name": "Астана"
+          }
+        ],
         "flag": {
           "url_png": "https://restcountries.com"
         },
         "region": "Asia",
+        "subregion": "Central Asia",
+        "borders": ["CHN", "KGZ", "RUS", "TKM", "UZB"],
+        "calling_codes": ["7"],
         "currencies": [
           {
             "code": "KZT",
-            "name": "Kazakhstani tenge",
+            "name": "Казахстанский тенге",
             "symbol": "₸"
           }
         ],
+        "government_type": "Унитарная президентская республика",
+        "links": {
+          "wikipedia": "https://wikipedia.org"
+        },
         "population": 20000000,
         "area": {
           "kilometers": 2724900
@@ -200,24 +330,47 @@
       {
         "uuid": "7f3b8c12-1a2b-4c3d-8e9f-000000000007",
         "names": {
+          "common": "Uzbekistan",
+          "official": "Republic of Uzbekistan",
           "native": {
+            "uzb": {
+              "common": "Oʻzbekiston",
+              "official": "Oʻzbekiston Respublikasi"
+            }
+          },
+          "translations": {
             "rus": {
               "common": "Узбекистан",
               "official": "Республика Узбекистан"
             }
           }
         },
+        "codes": {
+          "alpha_3": "UZB"
+        },
+        "capitals": [
+          {
+            "name": "Ташкент"
+          }
+        ],
         "flag": {
           "url_png": "https://restcountries.com"
         },
         "region": "Asia",
+        "subregion": "Central Asia",
+        "borders": ["AFG", "KAZ", "KGZ", "TJK", "TKM"],
+        "calling_codes": ["998"],
         "currencies": [
           {
             "code": "UZS",
-            "name": "Uzbekistani soʻm",
+            "name": "Узбекский сум",
             "symbol": "so'm"
           }
         ],
+        "government_type": "Унитарная президентская республика",
+        "links": {
+          "wikipedia": "https://wikipedia.org"
+        },
         "population": 36000000,
         "area": {
           "kilometers": 447400
@@ -232,24 +385,45 @@
       {
         "uuid": "7f3b8c12-1a2b-4c3d-8e9f-000000000008",
         "names": {
+          "common": "Kyrgyzstan",
+          "official": "Kyrgyz Republic",
           "native": {
+            "kir": {
+              "common": "Кыргызстан",
+              "official": "Кыргыз Республикасы"
+            },
             "rus": {
               "common": "Кыргызстан",
               "official": "Кыргызская Республика"
             }
           }
         },
+        "codes": {
+          "alpha_3": "KGZ"
+        },
+        "capitals": [
+          {
+            "name": "Бишкек"
+          }
+        ],
         "flag": {
           "url_png": "https://restcountries.com"
         },
         "region": "Asia",
+        "subregion": "Central Asia",
+        "borders": ["CHN", "KAZ", "TJK", "UZB"],
+        "calling_codes": ["996"],
         "currencies": [
           {
             "code": "KGS",
-            "name": "Kyrgyzstani som",
+            "name": "Киргизский сом",
             "symbol": "с"
           }
         ],
+        "government_type": "Унитарная президентская республика",
+        "links": {
+          "wikipedia": "https://wikipedia.org"
+        },
         "population": 7000000,
         "area": {
           "kilometers": 199951
