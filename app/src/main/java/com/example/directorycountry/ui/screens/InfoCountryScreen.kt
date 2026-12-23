@@ -15,13 +15,27 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.directorycountry.data.Country
-import com.example.directorycountry.data.CountryRepository
 import android.net.Uri
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
+import com.example.directorycountry.data.CapitalCountry
+import com.example.directorycountry.data.Codes
+import com.example.directorycountry.data.CountryLinks
+import com.example.directorycountry.data.CurrencyCountry
+import com.example.directorycountry.data.FlagCountry
+import com.example.directorycountry.data.Kilometers
+import com.example.directorycountry.data.LanguagesCountry
+import com.example.directorycountry.data.Names
+import com.example.directorycountry.data.RusName
+import com.example.directorycountry.data.Translations
+
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -53,6 +67,13 @@ fun InfoScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
+            AsyncImage(
+                model = country?.flag?.urlPng,
+                contentDescription = null,
+                modifier = Modifier
+                    .width(200.dp)
+                    .height(150.dp)
+            )
             Text(
                 text = "Официальное название: ${country?.displayOfficialName ?: "Нет данных"}"
             )
@@ -117,17 +138,33 @@ fun InfoScreen(
 @Preview(showBackground = true)
 @Composable
 fun InfoCountryScreen() {
-    val context = LocalContext.current
-
-    val hungary = remember {
-        CountryRepository(context)
-            .getCountries()
-            .find { it.uuid == "7f3b8c12-1a2b-4c3d-8e9f-000000000005" }
-    }
+    val hungary = Country(
+        uuid = "7f3b8c12-1a2b-4c3d-8e9f-000000000005",
+        names = Names(
+            common = "Hungary",
+            official = "Hungary",
+            translations = Translations(
+                rus = RusName(common = "Венгрия", official = "Венгрия")
+            )
+        ),
+        codes = Codes(alpha3 = "HUN"),
+        flag = FlagCountry(urlPng = "https://restcountries.com"),
+        capitals = listOf(CapitalCountry("Будапешт")),
+        region = "Europe",
+        subregion = "Central Europe",
+        borders = listOf("AUT", "HRV", "ROU", "SRB", "SVK", "SVN", "UKR"),
+        callingCodes = listOf("36"),
+        currencies = listOf(CurrencyCountry("HUF", "Венгерский форинт", "Ft")),
+        governmentType = "Унитарная парламентская республика",
+        links = CountryLinks("https://wikipedia.org"),
+        population = 9600000,
+        area = Kilometers(93028.0),
+        languages = listOf(LanguagesCountry("Венгерский", "hu"))
+    )
 
     InfoScreen(
         country = hungary,
-        bordersText = "Австрия, Хорватия, Румыния, Украина",
+        bordersText = "Австрия, Хорватия, Румыния, Сербия, Словакия, Словения, Украина",
         onBackClick = {}
     )
 }
