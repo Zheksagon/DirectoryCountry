@@ -1,7 +1,7 @@
 package com.example.directorycountry.ui.screens
 
+import android.R.attr.name
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -12,15 +12,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.focusModifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -38,6 +37,7 @@ import kotlin.collections.List
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import coil.compose.AsyncImage
 
 
 enum class CountryScreens {
@@ -66,6 +66,9 @@ fun NavCountryApp(
                     selectedRegion = viewModel.selectedRegion,
                     selectedCurrency = viewModel.selectedCurrency,
                     showFavoritesOnly = viewModel.showFavoritesOnly,
+                    isLoading = viewModel.isLoading,
+                    errorMessage = viewModel.errorMessage,
+                    onRetry = viewModel::loadCountries,
                     onSearchChange = viewModel::onSearchChange,
                     onRegionSelected = viewModel::onRegionSelected,
                     onCurrencySelected = viewModel::onCurrencySelected,
@@ -106,6 +109,9 @@ fun StartScreen(
     selectedRegion: String?,
     selectedCurrency: String?,
     showFavoritesOnly: Boolean,
+    isLoading: Boolean,
+    errorMessage: String?,
+    onRetry: () -> Unit,
     onSearchChange: (String) -> Unit,
     onRegionSelected: (String?) -> Unit,
     onCurrencySelected: (String?) -> Unit,
@@ -197,47 +203,82 @@ fun StartScreen(
             color = Color.Black
         )
 
-        LazyColumn(
-            Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            items(displayedCountries, key = { it.uuid }) { country ->
-                val isFavorite = country.uuid in favoriteIds
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(75.dp)
-                        .padding(horizontal = 12.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(color = Color(0xFFced5d9))
-                        .clickable { onCountryClick(country.uuid) },
-                    verticalAlignment = Alignment.CenterVertically,
+        when {
+            isLoading -> {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.LocationOn,
-                            contentDescription = null,
-                            modifier = Modifier.size(40.dp)
-                        )
-                        Spacer(Modifier.width(16.dp))
-                        Text(
-                            text = country.displayName,
-                            fontSize = 30.sp,
-                            modifier = Modifier.weight(1f)
-                        )
-                        IconButton(
-                            onClick = { onToggleCountryFavorite(country.uuid) }
+                    CircularProgressIndicator()
+                }
+            }
+            errorMessage != null -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = errorMessage,
+                        color = Color.Red,
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Button(onClick = onRetry) {
+                        Text("Повторить")
+                    }
+                }
+            }
+            else -> {
+                LazyColumn(
+                    Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(displayedCountries, key = { it.uuid }) { country ->
+                        val isFavorite = country.uuid in favoriteIds
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(75.dp)
+                                .padding(horizontal = 12.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(color = Color(0xFFced5d9))
+                                .clickable { onCountryClick(country.uuid) },
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Icon(
-                                imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                                contentDescription = if (isFavorite) "Убрать из избранного" else "В избранное",
-                                tint = if (isFavorite) Color.Red else Color.Black
-                            )
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                AsyncImage(
+                                    model = country.flag?.urlPng,
+                                    contentDescription = "Флаг ${country.displayName}",
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
+                                        .width(52.dp)
+                                        .height(36.dp)
+                                        .clip(RoundedCornerShape(4.dp))
+                                )
+                                Spacer(Modifier.width(16.dp))
+                                Text(
+                                    text = country.displayName,
+                                    fontSize = 30.sp,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                IconButton(
+                                    onClick = { onToggleCountryFavorite(country.uuid) }
+                                ) {
+                                    Icon(
+                                        imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                        contentDescription = if (isFavorite) "Убрать из избранного" else "В избранное",
+                                        tint = if (isFavorite) Color.Red else Color.Black
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -378,6 +419,9 @@ fun DirectoryCountryScreen() {
         onCountryClick = {},
         favoriteIds = emptySet(),
         showFavoritesOnly = false,
+        isLoading = false,
+        errorMessage = null,
+        onRetry = {},
         onToggleFavoritesOnly = {},
         onToggleCountryFavorite = {}
     )
